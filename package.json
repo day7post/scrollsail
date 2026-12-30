@@ -10,8 +10,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "build": "node scripts/build.mjs",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "verify": "npm test && npm run build && npm run bench"
   },
-  "dependencies": { "pdf-lib": "1.17.1", "fast-png": "6.2.0" },
   "devDependencies": { "esbuild": "0.28.2" }
 }

@@ -1,0 +1,110 @@
+@media(min-width:731px){.source.tools .names{align-self:start;margin-top:6px}.source .miniTools{position:absolute;left:84px;bottom:13px}}
+@media(min-width:1600px){.source .miniTools{left:99px;bottom:17px}}
+@media(min-width:971px) and (max-width:1160px){.source .miniTools{left:71px;bottom:10px}}
+@media(min-width:731px) and (max-width:970px){.source .miniTools{left:56px;bottom:10px}}
+@media(min-width:1600px){:root{--tray:257px;--panel:327px;--unit:23px}.inputActions{padding:24px 20px}.source{padding:12px 8px}.thumb{height:70px;width:66px}.thumb canvas{max-height:70px;max-width:66px}.names>span{font-size:14px}}
+@media(max-width:1160px){:root{--tray:205px;--panel:265px;--unit:15px}.bar{gap:15px;padding:0 17px}.inputActions{padding:15px 12px}.inputActions button{font-size:13px;padding:7px}.orient{padding:13px 10px}#tray{padding:0 7px}.thumb{width:45px;height:55px}.thumb canvas{max-width:45px;max-height:55px}.framePick{gap:8px}.seg button{padding:4px;font-size:12px}.names>span{font-size:12px}#tools{padding:0 12px}#modes button{padding-inline:8px}.spin input{width:50px}}
+@media(max-width:970px){
+  :root{--tray:195px}
+  main{grid-template-columns:var(--tray) minmax(0,1fr)}
+  #side{display:none;position:fixed;right:0;bottom:0;top:0;width:318px;z-index:8;box-shadow:-8px 0 30px #173e421e}
+  .sideOpen #side,.sideOpen #shade{display:flex}
+  #shade{position:fixed;inset:0;z-index:7;background:#0e31355e;padding:0;border-radius:0}
+  #closeSide,#showSide{display:inline-flex}
+  #showSide{font-size:13px;margin-left:5px;min-height:33px;padding:6px 10px}
+  #status{height:50px}
+  #project{padding-left:5px}#project:before{display:none}
+  .actions{gap:0}#export{min-width:80px;padding:8px 13px}
+  #title{max-width:22vw}.source .grip{display:none}
+  .orient .ico{width:14px}
+  #project{gap:0}.seg button{gap:4px}
+  .source{padding-inline:5px}
+}
+@media(max-width:730px){
+  .bar{height:55px;min-height:55px;padding:0 12px;gap:8px}
+  .brand{font-size:19px;gap:5px}.brand svg{width:28px;height:28px}
+  #project,.actions .rule{display:none}
+  .actions .square,#lang{min-width:31px;width:31px}
+  #export{min-width:66px;padding:8px 10px;height:34px;min-height:34px;font-size:13px;margin-left:6px}
+  main{display:flex;flex-direction:column}
+  #sources{height:auto;border:0;border-bottom:1px solid var(--line);flex:none;gap:0;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto}
+  #sourceTitle{padding:0 10px;grid-column:3;grid-row:1;gap:3px;justify-content:end}
+  #sourceTitle h2,.source .grip,.names span,.names small,#n,#sources footer,#region span{display:none}
+  #tray{grid-row:2;grid-column:1/3;display:flex;gap:5px;min-width:0;padding:0 6px 8px 12px;overflow-x:auto;align-items:center}
+  .source{margin:0;padding:3px;gap:0;flex:none;border-radius:7px}
+  .framePick{gap:0;flex:none}
+  .thumb{width:35px;height:42px}.thumb canvas{max-width:35px;max-height:42px}
+  .thumb b{font-size:9px}
+  .source.active .names{padding-left:2px}
+  .miniTools .square{width:22px;min-height:34px}.miniTools .ico{width:16px;height:16px}
+  .miniTools .square:not(:last-child) .ico{transform:rotate(-90deg)}
+  .inputActions{padding:8px 6px 8px 12px;gap:6px;display:flex;grid-column:1/3;grid-row:1;flex-wrap:wrap}
+  .inputActions button{height:34px;min-height:34px;width:auto;font-size:12px;gap:5px;padding:6px 10px}
+  .orient{display:flex;align-items:center;grid-row:2;grid-column:3;padding:0 10px 8px 3px;border:0;gap:3px;margin:0}
+  .orient .seg span{display:none}.orient .seg button{width:30px}
+  .orient .ico{width:16px;height:16px}#region{width:28px;padding:0}
+  #workspace{flex:1}
+  #tools{height:44px;padding:0 8px}
+  .zoom .square{width:26px}
+  .zoom #scale{min-width:41px;font-size:12px}
+  .zoom .rule{margin:0 4px}
+  #modes button{padding:5px 8px;font-size:12px;gap:4px}
+  #modes .ico{width:15px}
+  #status{padding:4px 10px max(4px,env(safe-area-inset-bottom));min-height:46px;height:auto}
+  #status .dim{font-size:12px;gap:4px;white-space:nowrap}
+  #review{font-size:12px;padding:4px}
+  #status .rule{margin-inline:3px}
+  #board{padding:27px 38px 40px}
+  .seam{left:-29px;width:calc(100% + 59px)}
+  #side{width:100%;max-height:78dvh;height:auto;top:auto;border-radius:16px 16px 0 0;box-shadow:0 -6px 16px #09272d26;border:0;padding-bottom:env(safe-area-inset-bottom)}
+  .sideTitle{position:sticky;top:0;background:white;z-index:2}
+  #inspector{gap:13px}#sampleBox{max-width:290px;width:100%;align-self:center}
+  .dlgTop{padding:13px 11px 9px 17px}
+  #body{padding:3px 17px 15px;gap:11px}
+  #foot{padding:12px 15px}
+  .clipSettings{grid-template-columns:1fr 1fr;gap:7px}
+  .clipSettings select{grid-column:span 2}
+  #foot button{padding-inline:11px}
+  #empty{gap:8px;padding:12px}
+  .emptyMark{width:48px}h1{font-size:21px}
+}
+@media(max-width:505px){
+  #modes button{padding-inline:6px}
+  #modes .ico,#status .dim .ico{display:none}
+  #status .rule{display:none}#status{gap:3px;padding-inline:7px}
+  #showSide{font-size:12px;padding:6px;gap:4px}
+  #sourceTitle{padding:0 7px 0 0}
+  #tray{min-height:58px}
+  #body{font-size:13px}
+  #formats small{font-size:11px}
+}
+@media(max-width:420px){
+  #modes button{padding-inline:5px}
+  .bar{padding-inline:8px}
+  #guide{width:27px}
+  #export{gap:5px;padding-inline:8px;min-width:58px;margin-left:4px}
+  #review .ico,.zoom .rule{display:none}
+  .inputActions{padding-left:8px;gap:4px}
+  .inputActions button{padding-inline:7px}
+  .inputActions button .ico{width:15px}
+  #showSide span{display:none}
+  .bar .brand{font-size:18px}
+}
+@media(max-width:365px){
+  #export span,.inputActions #capture span,#modes span,#review .ico{display:none}
+  #export{min-width:34px}
+  #modes .ico{display:block}
+  #modes button{width:32px}
+  #capture{min-width:36px}
+  .orient{padding-right:5px}
+  .clipSettings select{font-size:13px}
+}
+@media(max-height:585px){
+  .bar{height:49px;min-height:49px}
+  #side{max-height:96dvh}
+  #sampleBox{max-width:240px}
+  .inputActions{padding-block:5px}
+  #empty .emptyMark{display:none}
+  .roiBox canvas{max-height:29dvh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

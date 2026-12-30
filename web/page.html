@@ -1,13 +1,93 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@POLICY">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml;base64,@@ICON">
 <title>ScrollSail</title>
-<style>body{margin:2rem;background:#eef4f3;color:#143a3b;font:16px system-ui}button,input{font:inherit;margin:6px}input[type=number]{width:6rem}canvas{max-width:100%}</style>
-<h1>ScrollSail</h1>
-<p>Choose overlapping screenshots in order. Review each cut before exporting.</p>
-<input type="file" id="in" multiple accept="image/png,image/jpeg">
-<button id="png" disabled>Save PNG</button><button id="pdf" disabled>Save PDF</button>
-<p id="size"></p><section id="tools"></section><canvas id="output"></canvas>
-<script>@@JS</script>
+@@CSS
+</head>
+<body>
+@@SPRITE
+<header class="bar">
+  <div class="brand">@@MARK<span>ScrollSail</span></div>
+  <div id="project"><button id="rename"><span id="title"></span><i data-icon="edit"></i></button><span id="demo" data-t="sample"></span></div>
+  <div class="actions">
+    <button class="square" id="undo" data-tip="undo"><i data-icon="undo"></i></button>
+    <button class="square" id="redo" data-tip="redo"><i data-icon="redo"></i></button>
+    <span class="rule"></span>
+    <button class="square" id="guide" data-tip="help"><i data-icon="help"></i></button>
+    <button class="plain" id="lang" data-tip="language">中</button>
+    <button class="primary" id="export"><i data-icon="export"></i><span data-t="export"></span></button>
+  </div>
+</header>
+<main>
+  <aside id="sources">
+    <div class="inputActions">
+      <button class="solid" id="open"><i data-icon="plus"></i><span data-t="add"></span></button>
+      <button class="border" id="capture"><i data-icon="screen"></i><span data-t="capture"></span></button>
+    </div>
+    <div class="row" id="sourceTitle"><h2 data-t="sources"></h2><span id="n" class="counter"></span>
+      <button class="square push" id="order" data-tip="reverse"><i data-icon="order"></i></button>
+      <button class="square" id="clear" data-tip="clear"><i data-icon="trash"></i></button>
+    </div>
+    <div id="tray" role="list"></div>
+    <button id="mobileAdd" class="square" data-tip="addMore"><i data-icon="plus"></i></button>
+    <div class="orient">
+      <div class="seg"><button id="vertical"><i data-icon="vertical"></i><span data-t="vertical"></span></button>
+        <button id="horizontal"><i data-icon="horizontal"></i><span data-t="horizontal"></span></button></div>
+      <button id="region" class="plain"><i data-icon="aim"></i><span data-t="reframe"></span></button>
+    </div>
+    <footer><i data-icon="lock"></i><span data-t="local"></span></footer>
+  </aside>
+  <section id="workspace">
+    <nav id="tools" class="row">
+      <div id="modes" class="row">
+        <button id="join"><i data-icon="join"></i><span data-t="join"></span></button>
+        <button id="crop"><i data-icon="crop"></i><span data-t="crop"></span></button>
+        <button id="mask"><i data-icon="mask"></i><span data-t="mask"></span></button>
+      </div>
+      <div class="row push zoom">
+        <button id="minus" class="square" data-tip="minus"><i data-icon="minus"></i></button>
+        <button id="scale" class="plain" data-tip="original"></button>
+        <button id="plus" class="square" data-tip="plus"><i data-icon="plus"></i></button>
+        <span class="rule"></span><button id="fit" class="square" data-tip="fitAll"><i data-icon="zoom"></i></button>
+      </div>
+    </nav>
+    <div id="stage" tabindex="0">
+      <div id="board"><div id="paper">
+        <canvas id="preview"></canvas><div id="guides"></div><div id="brush"></div><div id="rubber" hidden></div>
+      </div></div>
+      <div id="empty" hidden>
+        <div class="emptyMark">@@MARK</div>
+        <h1 data-t="begin"></h1><p data-t="drop"></p>
+        <button class="solid" id="addEmpty"><i data-icon="plus"></i><span data-t="add"></span></button>
+        <button class="plain" id="try" data-t="try"></button>
+      </div>
+    </div>
+    <div id="status" class="row">
+      <span class="row dim"><i data-icon="image"></i><span id="dims"></span></span>
+      <button id="review" class="plain push"></button>
+      <span class="rule"></span><button id="eye" class="square" data-tip="hide"></button>
+      <button id="showSide" class="border" data-tip="settings"><i data-icon="tune"></i><span id="panelLabel"></span></button>
+    </div>
+  </section>
+  <button id="shade" tabindex="-1" aria-label="Close"></button>
+  <aside id="side">
+    <div class="row sideTitle"><h2 id="sideTitle"></h2><div class="row push" id="steps"></div>
+      <button id="closeSide" class="square" data-tip="close"><i data-icon="close"></i></button></div>
+    <div id="inspector"></div>
+  </aside>
+</main>
+<input type="file" multiple id="files" hidden accept="image/png,image/jpeg,image/webp,image/avif,image/bmp,video/mp4,video/webm,video/quicktime,.mov">
+<div id="drop" hidden><i data-icon="addImage"></i><span data-t="dropNow"></span></div>
+<dialog id="modal">
+  <div class="row dlgTop"><h2 id="modalTitle"></h2><button id="dismiss" class="square push" data-tip="close"><i data-icon="close"></i></button></div>
+  <div id="body"></div><div id="foot" class="row"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+@@JS
+</body>
 </html>

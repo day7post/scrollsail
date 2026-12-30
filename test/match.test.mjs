@@ -23,6 +23,30 @@ test('fixed edges, flat bars, gradients, chats and scanned text align across off
   console.log('Generated capture pairs',checked,'marked for review',flagged)
 })
 
+test('codec noise localized to static header and footer text does not create spurious joins',()=>{
+  const r=rng(44894)
+  for(let i=0;i<100;i++){
+    const w=143+r(95),h=225+r(160),top=28+r(12),tail=20+r(13),d=20+r(Math.floor(.45*h))
+    const tags=Uint32Array.from({length:h*2},()=>r(1<<24))
+    function frame(offset){
+      return picture(w,h,(x,y)=>{
+        if(y<top||y>=h-tail){
+          const row=y<top ? y : h-1-y
+          const text=row>=7&&row<=15&&x>12&&x<62&&x%5<3
+          const luminance=(text ? 214:35)+(text && offset ? r(13)-6 : 0)
+          return luminance*0x010101
+        }
+        const k=tags[y+offset]
+        return (y+offset)%18<7 && x>20 && x<64+k%53 && k&(1<<(x%20))?0x203543:0xf2f9fc
+      })
+    }
+    const a=frame(0),b=frame(d)
+    const cut=align(a,b)
+    assert.equal(cut.a-cut.b,d,JSON.stringify({i,cut,d}))
+    assert.ok(cut.b>=top && cut.a<=h-tail)
+  }
+})
+
 test('unrelated textures and identical flat areas never gain automatic confidence',()=>{
   const r=rng(9202)
   for(let k=0;k<85;k++){

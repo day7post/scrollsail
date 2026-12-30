@@ -44,7 +44,9 @@ function margin(a,b,tail) {
       if (d>23) changes++
       if (d>1) weak++
     }
-    if(clean && i>=3 && weak>=3) return i
+    // A codec can perturb a few toolbar glyphs without moving the toolbar.
+    // Broad low-contrast gradients still qualify as clean motion.
+    if(clean && i>=3 && weak>=3 && sum>=LANES) return i
     if(weak>2) clean=false
     if (i<3) floor+=sum/3
     if (changes >= 3 || (i>=3 && floor<LANES*8 && sum>1.45*floor+LANES)) {

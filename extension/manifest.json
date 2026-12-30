@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "ScrollSail · 长帆",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "description": "Capture a page or scrolling panel, review the joins and save a long PNG, JPEG or PDF locally. 本地滚动截图与拼接。",
+  "icons": {
+    "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "ScrollSail",
+    "default_popup": "popup.html"
+  },
+  "background": { "service_worker": "worker.js" },
+  "permissions": ["activeTab", "scripting"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self' data: blob:; media-src blob:; connect-src 'none'; form-action 'none';"
+  }
+}

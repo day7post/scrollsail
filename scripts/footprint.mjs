@@ -10,7 +10,7 @@ for(const dir of ['web','extension']){
 const stats={files:0,bytes:0,lines:0,ownBytes:0,ownLines:0,html:(await stat('dist/ScrollSail.html')).size}
 for(const file of paths){
   const source = await readFile(file)
-  const lines=source.toString().split('\n').filter(s=>s.trim()).length
+  const lines=file.endsWith('.png') ? 0 : source.toString().split('\n').filter(s=>s.trim()).length
   stats.files++
   stats.bytes+=source.length
   stats.lines+=lines

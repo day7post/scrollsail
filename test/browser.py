@@ -71,17 +71,17 @@ def drag(pg, where, a, b):
 
 def inject(pg, file, method):
     value = base64.b64encode(file.read_bytes()).decode('ascii')
-    pg.evaluate("""([base,method])=>{
+    pg.evaluate("""([base,method,name])=>{
       const dt=new DataTransfer()
       const bytes=Uint8Array.from(atob(base), c=>c.charCodeAt(0))
-      dt.items.add(new File([bytes],'from-drop.png',{type:'image/png'}))
+      dt.items.add(new File([bytes],name,{type:'image/png'}))
       const evt=method==='paste' ? new ClipboardEvent('paste',{clipboardData:dt}) :
         new DragEvent('drop',{dataTransfer:dt})
       // Firefox strips files from untrusted ClipboardEvent constructors.
       if(method==='paste' && !evt.clipboardData?.files.length)
         Object.defineProperty(evt,'clipboardData',{value:dt})
       window.dispatchEvent(evt)
-    }""", [value, method])
+    }""", [value, method, file.name])
 
 
 def photo_tests(pg, folder, uri):
@@ -123,6 +123,7 @@ def photo_tests(pg, folder, uri):
     equal(export(pg,folder), want)
     q('#order').click()
     q('#sort').click()
+    assert q('.framePick').evaluate_all('buttons=>buttons.map(b=>b.title)')==[f.name for f in files]
     dims(*want.size)
     equal(export(pg,folder),want)
     for button in ['#order','.miniTools button:last-child','.miniTools button:nth-child(2)']:

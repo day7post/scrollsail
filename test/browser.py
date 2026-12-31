@@ -1,6 +1,7 @@
 """Black-box checks of the single-file workbench. Only generated inputs, offline."""
 import argparse
 import base64
+import re
 import tempfile
 from pathlib import Path
 
@@ -120,6 +121,10 @@ def photo_tests(pg, folder, uri):
         q('#rematch').click()
         dims(*want.size)
     equal(export(pg,folder), want)
+    q('#order').click()
+    q('#sort').click()
+    dims(*want.size)
+    equal(export(pg,folder),want)
     for button in ['#order','.miniTools button:last-child','.miniTools button:nth-child(2)']:
         q('.framePick').first.click()
         q(button).click()
@@ -135,6 +140,13 @@ def photo_tests(pg, folder, uri):
         if n:
             pg.keyboard.press('Control+s')
             expect(q('#modal')).not_to_be_visible()
+            for control in ['#plus','#fit','#minus','#scale']:
+                q(control).click()
+                actual=q('#rubber').bounding_box()
+                paper=q('#paper').bounding_box()
+                assert abs((actual['y']-paper['y'])/paper['height']-n/want.height)<.0001
+                assert abs(actual['height']/paper['height']-(1-n/want.height))<.0001
+                expect(q('#export')).to_be_disabled()
     q('#applyCrop').click()
     dims(want.width,want.height-7)
     cropped = want.crop((0,7,want.width,want.height))
@@ -225,6 +237,11 @@ def layout_tests(pg,folder):
             )].filter(x=>x.clientWidth>0&&x.scrollWidth>x.clientWidth+3)
                .map(x=>[x.id||x.className,x.clientWidth,x.scrollWidth])""")
             assert not overflowing,(w,h,overflowing)
+            for button in ['#scale','#lang','#showSide']:
+                current=q(button)
+                assert current.text_content().strip() in current.get_attribute('aria-label')
+            for pick in q('.framePick').all():
+                expect(pick).to_have_accessible_name(re.compile(re.escape(pick.get_attribute('title'))))
             expect(q('#export')).to_be_in_viewport(ratio=.9)
         if w in (768,390,320):
             q('#showSide').click()

@@ -26,10 +26,12 @@ export function localize(){
   document.documentElement.lang=zh?'zh-CN':'en'
   document.querySelectorAll('[data-t]').forEach(x=>{x.textContent=t(x.dataset.t)})
   document.querySelectorAll('[data-tip]').forEach(x=>label(x,t(x.dataset.tip)))
-  for(const id of ['join','mask','crop','capture','open','export','vertical','horizontal','rename','region','shade']){
-    label(el(id), t(({rename:'name',open:'add',region:'reframe',shade:'close'})[id]||id))
+  for(const id of ['join','mask','crop','capture','open','export','vertical','horizontal','region','shade']){
+    label(el(id), t(({open:'add',region:'reframe',shade:'close'})[id]||id))
   }
+  el('rename').title=t('name')
   text('lang',zh?'EN':'中')
+  label(el('lang'),el('lang').textContent+' · '+t('language'))
 }
 export function toggle(x,yes){
   x.classList.toggle('on',yes)

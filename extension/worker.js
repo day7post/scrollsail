@@ -33,17 +33,17 @@ function encode(blob){
     reader.readAsDataURL(blob)
   })
 }
-async function trim(url,{box,pos}) {
+async function trim(url,{box,pos,axis}) {
   const raw=await createImageBitmap(new Blob([pngBytes(url)],{type:'image/png'}))
   try{
-    const {x,y,w,h,ratio}=cropBox(box,raw.width,raw.height)
+    const {x,y,w,h,ratio}=cropBox(box,raw.width,raw.height,axis)
     let png=url
     if(x||y||raw.width!==w||raw.height!==h){
       const canvas=new OffscreenCanvas(w,h)
       canvas.getContext('2d',{alpha:false}).drawImage(raw,x,y,w,h,0,0,w,h)
       png=await encode(await canvas.convertToBlob({type:'image/png'}))
     }
-    return {png,pos:Math.round(pos*ratio),w,h}
+    return {png,pos:Math.round(pos*ratio),w,h,axis}
   }finally{raw.close()}
 }
 async function collect(job){
@@ -52,7 +52,7 @@ async function collect(job){
   if(!/^https?:\/\//.test(tab.url||''))fail('unsupported')
   Object.assign(job,{windowId:tab.windowId,url:tab.url})
   await foreground(job)
-  let state=await run(job,begin,mode,zh)
+  let state=await run(job,begin,mode,zh,job.axis)
   while(state.picking){
     await wait(180)
     await foreground(job)
@@ -143,7 +143,7 @@ runtime.onMessage.addListener((msg,sender,reply)=>{
   if(busy||ticket){reply({busy:true});return}
   if(['page','panel'].includes(mode)&&Number.isInteger(tabId)){
     problem=null
-    busy={tabId,mode,zh}
+    busy={tabId,mode,zh,axis:msg.axis===1?1:0}
     reply({started:true})
     capture(busy)
   }else{

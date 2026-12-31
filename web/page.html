@@ -19,7 +19,7 @@
     <button class="square" id="redo" data-tip="redo"><i data-icon="redo"></i></button>
     <span class="rule"></span>
     <button class="square" id="guide" data-tip="help"><i data-icon="help"></i></button>
-    <button class="plain" id="lang" data-tip="language">中</button>
+    <button class="plain" id="lang">中</button>
     <button class="primary" id="export"><i data-icon="export"></i><span data-t="export"></span></button>
   </div>
 </header>
@@ -30,11 +30,11 @@
       <button class="border" id="capture"><i data-icon="screen"></i><span data-t="capture"></span></button>
     </div>
     <div class="row" id="sourceTitle"><h2 data-t="sources"></h2><span id="n" class="counter"></span>
-      <button class="square push" id="order" data-tip="reverse"><i data-icon="order"></i></button>
+      <button class="square push" id="sort" data-tip="natural"><i data-icon="sort"></i></button>
+      <button class="square" id="order" data-tip="reverse"><i data-icon="order"></i></button>
       <button class="square" id="clear" data-tip="clear"><i data-icon="trash"></i></button>
     </div>
     <div id="tray" role="list"></div>
-    <button id="mobileAdd" class="square" data-tip="addMore"><i data-icon="plus"></i></button>
     <div class="orient">
       <div class="seg"><button id="vertical"><i data-icon="vertical"></i><span data-t="vertical"></span></button>
         <button id="horizontal"><i data-icon="horizontal"></i><span data-t="horizontal"></span></button></div>
@@ -51,7 +51,7 @@
       </div>
       <div class="row push zoom">
         <button id="minus" class="square" data-tip="minus"><i data-icon="minus"></i></button>
-        <button id="scale" class="plain" data-tip="original"></button>
+        <button id="scale" class="plain"></button>
         <button id="plus" class="square" data-tip="plus"><i data-icon="plus"></i></button>
         <span class="rule"></span><button id="fit" class="square" data-tip="fitAll"><i data-icon="zoom"></i></button>
       </div>
@@ -71,7 +71,7 @@
       <span class="row dim"><i data-icon="image"></i><span id="dims"></span></span>
       <button id="review" class="plain push"></button>
       <span class="rule"></span><button id="eye" class="square" data-tip="hide"></button>
-      <button id="showSide" class="border" data-tip="settings"><i data-icon="tune"></i><span id="panelLabel"></span></button>
+      <button id="showSide" class="border"><i data-icon="tune"></i><span id="panelLabel"></span></button>
     </div>
   </section>
   <button id="shade" tabindex="-1" aria-label="Close"></button>

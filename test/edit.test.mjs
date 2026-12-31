@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { design, History,inspect,moveFrame,adjust,distinct,fileName } from '../src/model.js'
+import { design, History,inspect,moveFrame,adjust,distinct,fileName,byName } from '../src/model.js'
 import { pixels,rect,bounds } from '../src/layout.js'
 import { sample,videoRegion } from '../src/sampling.js'
 import { rng,picture,windowOf } from './data.js'
@@ -71,6 +71,20 @@ test('manual cuts stay positive and undo and redo reproduce data across randomly
     history.travel(true)
     assert.equal(history.state,null)
     assert.equal(history.past.length+history.future.length,0)
+  }
+})
+
+test('filename ordering preserves ties, uses numeric runs and leaves the input untouched',()=>{
+  const r=rng(7231)
+  for(let i=0;i<150;i++){
+    const frames=Array.from({length:1+r(80)},(_,k)=>{
+      const n=r(25)
+      return {name:'图 '+String(n).padStart(r(4),'0')+'.png',n,k}
+    })
+    const ordered=byName(frames)
+    assert.deepEqual(ordered,frames.slice().sort((a,b)=>a.n-b.n||a.k-b.k))
+    assert.deepEqual(byName(ordered),ordered)
+    assert.ok(frames.every((f,j)=>f.k===j))
   }
 })
 

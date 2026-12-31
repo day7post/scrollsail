@@ -48,6 +48,9 @@ export function adjust(state,i,what,n) {
   return {...state,joins:joins.map((j,k)=>k===i?{a,b,kind}:j)}
 }
 
+const names=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'})
+export const byName=frames=>frames.slice().sort((a,b)=>names.compare(a.name,b.name))
+
 export function moveFrame(frames,at,to) {
   if(!Number.isInteger(at)||!Number.isInteger(to)||!frames[at]||!frames[to]) throw Error('range')
   const copy=frames.slice()

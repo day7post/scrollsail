@@ -59,7 +59,7 @@ export function unscale(r,w,h){
 }
 
 export function viewport(select,drawn){
-  let current,plan,mode,index,scale=1,raf,markers=true,fit='desk',previousBox
+  let current,plan,mode,index,scale=1,raf,markers=true,fit='desk',previousBox,outlined
   const point=()=>{
     const a=paper.getBoundingClientRect(),s=stage.getBoundingClientRect()
     return [clamp((s.left+s.width/2-a.left)/a.width,0,1),clamp((s.top+s.height/2-a.top)/a.height,0,1)]
@@ -117,12 +117,14 @@ export function viewport(select,drawn){
     const w=Math.max(1,Math.round(plan.width*scale)),h=Math.max(1,Math.round(plan.height*scale))
     paper.style.width=px(w);paper.style.height=px(h)
     text('scale',(scale<.1?(scale*100).toFixed(1):Math.round(scale*100))+'%')
+    label(el('scale'),el('scale').textContent+' · '+t('original'))
     el('minus').disabled=scale<=.025
     el('plus').disabled=scale>=4
     label(el('fit'),t(fit==='all'?'fit':'fitAll'))
     previousBox=null
     if(anchor) center(anchor)
     else stage.scrollTo(0,0)
+    outline(outlined)
     draw()
   }
   new ResizeObserver(()=>{if(plan)resize(scale)}).observe(stage)
@@ -132,6 +134,7 @@ export function viewport(select,drawn){
   el('fit').onclick=()=>{fit=fit==='all'?'desk':'all';resize(1,true)}
   el('eye').onclick=()=>{markers=!markers;marks()}
   function outline(area){
+    outlined=area
     if(!area||!plan){rubber.hidden=true;return}
     const r=paper.getBoundingClientRect()
     rubber.hidden=false
@@ -156,7 +159,7 @@ export function viewport(select,drawn){
       outline(null)
       if(!plan){
         preview.width=preview.height=0
-        text('dims','');text('scale','—')
+        text('dims','');text('scale','—');label(el('scale'),t('original'))
         marks()
         return
       }

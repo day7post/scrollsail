@@ -19,7 +19,7 @@ function hint(a,b) {
 
 export function autoPair(frames,i,axis) {
   const a=frames[i],b=frames[i+1]
-  return align(a,b,axis,axis ? undefined : hint(a,b))
+  return align(a,b,axis,(a.axis??0)===axis&&(b.axis??0)===axis ? hint(a,b) : undefined)
 }
 
 export function connect(frames,axis=0,plain=false) {

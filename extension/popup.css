@@ -9,6 +9,9 @@ button{border:1px solid #cadbd7;cursor:pointer;padding:10px 13px;font:inherit;fo
 button:hover{background:#ecf8f5}button:focus-visible{outline:3px solid #f86e41;outline-offset:2px}
 button:disabled{opacity:.48;cursor:default}
 #lang{margin-left:auto;font-size:13px;padding:4px 7px;border:none}
+.axis{display:flex;padding:3px;border-radius:8px;background:#eef4f2;margin-bottom:3px}
+.axis button{flex:1;font-size:13px;border:none;padding:6px;font-weight:550;background:transparent}
+.axis [aria-pressed=true]{background:white;color:#006861;box-shadow:0 1px 4px #173b3626;border-radius:6px}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #page{background:#006d67;color:white;border-color:#006d67}
 #page:hover{background:#085e59}

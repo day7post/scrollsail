@@ -1,6 +1,6 @@
 import { t,switchLanguage } from './lang.js'
 import { el,on,text,node,show,safe,icon,toggle,localize,toast,ask,modal,guide,working } from './ui.js'
-import { design,History,moveFrame,inspect,uncertain,unlocked,distinct,fileName } from '../src/model.js'
+import { design,History,moveFrame,inspect,uncertain,unlocked,distinct,fileName,byName } from '../src/model.js'
 import { limits,clamp } from '../src/layout.js'
 import { breadth } from '../src/match.js'
 import { normalize } from './media.js'
@@ -47,7 +47,7 @@ function refresh(reset=false){
   selected=clamp(selected,0,Math.max(0,(s?.frames.length||0)-1))
   el('undo').disabled=!history.past.length
   el('redo').disabled=!history.future.length
-  el('order').disabled=!has||s.frames.length<2
+  el('sort').disabled=el('order').disabled=!has||s.frames.length<2
   for(const id of ['clear','join','crop','mask','fit','scale','plus','minus','region','vertical','horizontal'])el(id).disabled=!has
   el('export').disabled=!has||!!draft
   show('project',has);show('demo',demo)
@@ -204,7 +204,7 @@ async function openFiles(files,recorded){
     if(ready.length!==arranged.length) toast(t('skipped',ready.length-arranged.length))
   }else load(ready,dir,name)
 }
-on('open',pick);on('addEmpty',pick);on('mobileAdd',pick)
+on('open',pick);on('addEmpty',pick)
 el('files').onchange=safe(e=>{
   const files=[...e.target.files]
   e.target.value=''
@@ -232,9 +232,12 @@ on('capture',async()=>{
   if(recording)await openFiles([recording.file],recording)
 })
 on('vertical',()=>axis(0));on('horizontal',()=>axis(1))
-on('order',()=>{
-  const s=current(), next=refit([...s.frames].reverse(),s.axis)
+for(const id of ['sort','order'])on(id,()=>{
+  const s=current(),frames=id==='sort'?byName(s.frames):[...s.frames].reverse()
+  if(frames.every((f,i)=>f===s.frames[i]))return toast(t('sorted'))
+  const next=refit(frames,s.axis)
   mode='join';index=selected=0;commit(next,true)
+  if(id==='sort')toast(t('sorted'))
 })
 on('clear',clearProject)
 on('rename',async()=>title(await rename(name)))
@@ -280,7 +283,7 @@ if(globalThis.chrome?.runtime?.id && location.hash.startsWith('#capture=')){
   refresh()
   safe(async()=>{
     const data=await working('receiving',receive)
-    load(data.frames,0,t('untitled'))
+    load(data.frames,data.axis,t('untitled'))
     if(data.partial)await ask('info',[node('p','',t('partial'))],['ok'])
   })()
 }else sample()

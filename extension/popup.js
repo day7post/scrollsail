@@ -1,5 +1,5 @@
 const el=id=>document.getElementById(id)
-let zh=navigator.language.startsWith('zh'),state={}
+let zh=navigator.language.startsWith('zh'),state={},axis=0
 const say=(cn,en)=>zh?cn:en
 function label(id,cn,en){
   const b=el(id)
@@ -8,7 +8,12 @@ function label(id,cn,en){
 function render(){
   document.documentElement.lang=zh?'zh-CN':'en'
   label('lang','EN','中')
-  label('page','截取整个网页','Capture full page')
+  label('vertical','纵向','Vertical')
+  label('horizontal','横向','Horizontal')
+  el('vertical').setAttribute('aria-pressed',String(!axis))
+  el('horizontal').setAttribute('aria-pressed',String(!!axis))
+  if(axis)label('page','截取网页全宽','Capture full width')
+  else label('page','截取网页全长','Capture full height')
   label('panel','选择可滚动区域','Choose a scrolling panel')
   label('studio','打开离线工作台','Open the offline editor')
   label('stop','停止并放弃截图','Cancel capture')
@@ -31,12 +36,14 @@ function render(){
 async function send(mode) {
   try {
     const [tab]=await chrome.tabs.query({active:true,currentWindow:true})
-    state=await chrome.runtime.sendMessage({mode,tabId:tab?.id,zh})
+    state=await chrome.runtime.sendMessage({mode,tabId:tab?.id,zh,axis})
     if(state.started||state.cancelled) return window.close()
   } catch {state={error:'blocked'}}
   render()
 }
 for(const k of ['page','panel','stop'])el(k).onclick=()=>send(k)
+el('vertical').onclick=()=>{axis=0;render()}
+el('horizontal').onclick=()=>{axis=1;render()}
 el('lang').onclick=()=>{zh=!zh;render()}
 el('studio').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('studio.html')})
 render()

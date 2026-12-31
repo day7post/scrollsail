@@ -5,8 +5,9 @@ import re
 import tempfile
 import time
 from pathlib import Path
+from PIL import Image
 from playwright.sync_api import sync_playwright,expect
-from browser import export,equal,finished
+from browser import export,equal,finished,mae
 from fixture import screenshots
 from source import loopback
 
@@ -20,7 +21,7 @@ def until(pg,fn,seconds=8):
     raise AssertionError('condition timed out')
 
 
-def action(pg,cdp,sw,button):
+def action(pg,cdp,sw,button,wide=False):
     # Trigger the actual toolbar action. Calling openPopup alone does not
     # grant activeTab, and adding permanent test hosts would hide that error.
     ext=sw.url.split('/')[2]
@@ -34,20 +35,24 @@ def action(pg,cdp,sw,button):
     session=cdp.send('Target.attachToTarget',{'targetId':until(pg,find),'flatten':False})['sessionId']
     script="""function press(){
       const el=document.getElementById('%s')
-      if(el)el.click()
+      if(el?.onclick && document.readyState==='complete'){
+        if(%s)document.getElementById('horizontal').click()
+        el.click()
+      }
       else setTimeout(press,10)
     }
     press()
-    """%button
+    """%(button,json.dumps(wide))
     cdp.send('Target.sendMessageToTarget',{'sessionId':session,'message':json.dumps({
         'id':1,'method':'Runtime.evaluate','params':{'expression':script,'userGesture':True}})})
     until(pg,lambda:not find())
 
 
-def suite(p,folder,ext,url,want,smoke,channel):
+def suite(p,folder,ext,url,want,smoke,channel,dpr):
     ctx=p.chromium.launch_persistent_context(folder/'profile',channel=channel,headless=True,
-        viewport={'width':448,'height':640},locale='en-US',
-        args=['--disable-extensions-except='+ext,'--load-extension='+ext])
+        viewport={'width':448,'height':640},locale='en-US',device_scale_factor=dpr,
+        args=['--disable-extensions-except='+ext,'--load-extension='+ext,
+              '--force-device-scale-factor='+str(dpr)])
     ctx.set_default_timeout(10000)
     errors=[]
     ctx.on('weberror',lambda e:errors.append(str(e.error)[:220]))
@@ -62,20 +67,28 @@ def suite(p,folder,ext,url,want,smoke,channel):
         def badge():
             return sw.evaluate('chrome.action.getBadgeText({})')
         def launch(mode):
-            action(pg,cdp,sw,mode)
-            if mode=='panel':
+            panel=mode in ('panel','across','rtl')
+            action(pg,cdp,sw,'panel' if panel else 'page',mode in ('wide','across','rtl'))
+            if panel:
                 pg.get_by_text(re.compile('Click a scrolling panel|点击一个滚动区域')).wait_for()
                 pg.mouse.move(160,270)
                 pg.mouse.click(160,270)
         def setup(mode):
-            panel=mode=='panel'
+            panel=mode in ('panel','across','rtl')
+            wide=mode in ('wide','across','rtl')
             pg.bring_to_front()
-            pg.set_viewport_size({'width':790,'height':760} if panel else {'width':448,'height':640})
-            pg.goto(url+('panel' if panel else ''))
+            size={'width':640,'height':448} if wide else {'width':448,'height':640}
+            pg.set_viewport_size({'width':790,'height':760} if panel else size)
+            pg.goto(url+('' if mode=='page' else mode))
             pg.evaluate('async()=>Promise.all([...document.images].map(i=>i.decode()))')
             elem='document.getElementById("panel")' if panel else 'document.scrollingElement'
-            pg.evaluate(elem+'.scrollTop=237')
-            return lambda:pg.evaluate(elem+'.scrollTop')
+            prop=elem+('.scrollLeft' if wide else '.scrollTop')
+            pg.evaluate(prop+('=-237' if mode=='rtl' else '=237'))
+            original=pg.evaluate(prop)
+            # Fractional device scales round the requested CSS offset to a
+            # device pixel. Verify exact restoration of the measured value.
+            assert abs(abs(original)-237)<=.5/dpr+.001
+            return lambda:pg.evaluate(prop)==original
         def get_editor():
             def check():
                 assert badge()!='!',('capture failed',errors)
@@ -83,19 +96,28 @@ def suite(p,folder,ext,url,want,smoke,channel):
             editor=until(pg,check,14)
             editor.locator('#dims:not(:empty)').wait_for()
             return editor
-        for mode in ['page','panel']:
+        for mode in ['page','panel','wide','across','rtl']:
             pos=setup(mode)
             launch(mode)
             editor=get_editor()
             finished(editor)
-            expect(editor.locator('#dims')).to_have_text('448 × 2040 px')
-            assert pos()==237
+            expected=want if mode in ('page','panel') else want.transpose(Image.Transpose.TRANSPOSE)
+            width,height=round(expected.width*dpr),round(expected.height*dpr)
+            expect(editor.locator('#dims')).to_have_text(f'{width} × {height} px')
+            assert pos(),mode
             assert editor.url.endswith('/studio.html'),editor.url
             assert editor.locator('.source').count()==6
-            equal(export(editor,folder),want)
+            saved=export(editor,folder)
+            if dpr==1:
+                equal(saved,expected)
+            else:
+                assert saved.size==(width,height)
+                diff=mae(saved.resize(expected.size,Image.Resampling.LANCZOS),expected)
+                assert diff<6,(mode,diff)
             assert editor.evaluate('[localStorage.length,sessionStorage.length]')==[0,0]
             editor.close()
-            print('PASS',mode,'6 screens, exact pixels, sticky edges, original offset, clean URL',flush=True)
+            print('PASS',mode,'6 screens,', 'exact pixels' if dpr==1 else f'DPR {dpr} MAE {diff:.3f}',
+                  'sticky edges, original offset, clean URL',flush=True)
         if not smoke:
             for interrupt in ['esc','switch','resize','navigate','escape-picker']:
                 pos=setup('page')
@@ -117,9 +139,10 @@ def suite(p,folder,ext,url,want,smoke,channel):
                     else:
                         pg.keyboard.press('Escape')
                     until(pg,lambda:badge() in ('','!'))
-                if interrupt!='navigate':assert pos()==237,(interrupt,pos())
+                if interrupt!='navigate':assert pos(),interrupt
                 if other:other.close()
-                assert len(ctx.pages)==1
+                assert pg in ctx.pages
+                assert not any(q.url.startswith(sw.url.rsplit('/',1)[0]+'/studio.html') for q in ctx.pages),interrupt
                 print('PASS discard on',interrupt,flush=True)
             pos=setup('page')
             launch('page')
@@ -128,7 +151,7 @@ def suite(p,folder,ext,url,want,smoke,channel):
             editor=get_editor()
             expect(editor.locator('#body')).to_contain_text(re.compile('page length changed|页面长度发生变化'))
             editor.locator('#dismiss').click()
-            assert pos()==237
+            assert pos()
             editor.goto(editor.url+'#capture=expired')
             editor.reload()
             expect(editor.locator('#body')).to_contain_text(re.compile('capture session ended|截图会话已结束'))
@@ -145,10 +168,11 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--ext',type=Path,default=Path('dist/extension'))
     ap.add_argument('--channel',default='chromium')
+    ap.add_argument('--dpr',type=float,default=1)
     ap.add_argument('--smoke',action='store_true')
     args=ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp,sync_playwright() as p:
         folder=Path(tmp)
         _,want=screenshots(folder)
         with loopback(want) as url:
-            suite(p,folder,str(args.ext.resolve()),url,want,args.smoke,args.channel)
+            suite(p,folder,str(args.ext.resolve()),url,want,args.smoke,args.channel,args.dpr)

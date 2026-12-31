@@ -29,7 +29,8 @@ export function tray(state,selected,actions){
     if(!thumbs.has(f)) thumbs.set(f,thumb(f,134,144))
     const preview=node('span','thumb',thumbs.get(f),node('b','',String(i+1)))
     const name=node('span','names',node('span','',f.name),node('small','',f.width+' × '+f.height))
-    const pick=label(button('framePick','',()=>actions.focus(i)),f.name)
+    const pick=button('framePick','',()=>actions.focus(i))
+    pick.title=f.name
     pick.append(preview,name)
     pick.onkeydown=safe(e=>{
       if(!e.altKey||!['ArrowDown','ArrowUp'].includes(e.key))return
@@ -81,6 +82,7 @@ export function panel(state,index,mode,cb){
   nav.replaceChildren()
   text('sideTitle',t(({join:'joins',mask:'maskTitle',crop:'cropTitle'})[mode]))
   text('panelLabel',t(mode==='join'?'joins':mode))
+  label(el('showSide'),el('panelLabel').textContent+' · '+t('settings'))
   if(!state || (mode==='join'&&!state.joins.length)){
     pane.append(node('h3','',t('noPairs')),node('p','guide',t('single')),button('border',t('addMore'),cb.add,'plus'))
     return

@@ -33,9 +33,25 @@ def html(want:Image.Image,panel=False):
     """.encode()
 
 
+def table(want, panel, rtl=False):
+    wide=want.transpose(Image.Transpose.TRANSPOSE)
+    x,y=(81,54) if panel else (0,0)
+    left=png(wide.crop((0,0,TOP,WIDTH)))
+    right=png(wide.crop((wide.width-FOOT,0,wide.width,WIDTH)))
+    style='position:absolute;left:78px;top:51px;width:640px;height:448px;overflow:auto;border:3px solid #484' if panel else ''
+    return f"""<!doctype html><meta charset="utf-8"><title>Generated table</title>
+    <style>*{{margin:0;scrollbar-width:none}}img{{display:block}}
+    body{{background:#365}}#panel{{{style}}}
+    .edge{{position:fixed;left:{x}px;top:{y}px;pointer-events:none}}</style>
+    <div id="panel" dir="{'rtl' if rtl else 'ltr'}"><img src="{png(wide)}"></div>
+    <img class="edge" src="{left}"><img class="edge" style="left:{x+HEIGHT-FOOT}px" src="{right}">
+    """.encode()
+
+
 @contextlib.contextmanager
 def loopback(want):
-    pages={'/':html(want),'/panel':html(want,True)}
+    pages={'/':html(want),'/panel':html(want,True),
+           '/wide':table(want,False),'/across':table(want,True),'/rtl':table(want,True,True)}
     class Local(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
         def do_GET(self):

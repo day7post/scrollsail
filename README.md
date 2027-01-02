@@ -1,6 +1,6 @@
 # ScrollSail 长帆
 
-[English](README.en.md) · [下载离线版](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail.html) · [下载 Chrome / Edge 扩展](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail-1.0.0-chromium.zip) · [发布记录与校验值](https://github.com/day7post/scrollsail/releases/tag/v1.0.0)
+[在线演示](https://day7post.github.io/scrollsail/) · [English](README.en.md) · [下载离线版](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail.html) · [下载 Chrome / Edge 扩展](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail-1.0.0-chromium.zip) · [发布记录与校验值](https://github.com/day7post/scrollsail/releases/tag/v1.0.0)
 
 把聊天记录、长文章或宽表格拼成一张图，或者导出为自动分页的 A4 PDF。长帆会寻找相邻画面的重叠区域，让你放大检查每条接缝，再裁剪、遮盖隐私和导出。素材只在本机处理。
 

@@ -1,6 +1,6 @@
 # ScrollSail
 
-[中文](README.md) · [Offline HTML](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail.html) · [Chrome / Edge extension](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail-1.0.0-chromium.zip) · [Release and checksums](https://github.com/day7post/scrollsail/releases/tag/v1.0.0)
+[Live Demo](https://day7post.github.io/scrollsail/) · [中文](README.md) · [Offline HTML](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail.html) · [Chrome / Edge extension](https://github.com/day7post/scrollsail/releases/download/v1.0.0/ScrollSail-1.0.0-chromium.zip) · [Release and checksums](https://github.com/day7post/scrollsail/releases/tag/v1.0.0)
 
 Turn a chat, a long article or a wide spreadsheet into a single image or a paginated A4 PDF. ScrollSail matches overlapping screens, lets you fine-tune each seam and removes covered pixels before encoding the result. All editing happens on your device.
 

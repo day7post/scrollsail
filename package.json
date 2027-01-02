@@ -8,7 +8,7 @@
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "build": "node scripts/build.mjs",
     "bench": "node scripts/bench.mjs",
     "verify": "npm test && npm run build && npm run bench"
